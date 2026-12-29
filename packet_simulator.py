@@ -8,15 +8,15 @@ def simulate_packet_switching(message_size, packet_size, loss_prob, min_delay=0.
     """
     rng = random.Random(seed)
     
-    # 1. Split message into numbered packets (0 to N-1)
+    # Split message into numbered packets
     num_packets = (message_size + packet_size - 1) // packet_size
     packets_to_send = list(range(num_packets))
     
-    received_packets = {}  # seq_num -> arrival_time
+    received_packets = {}  
     retransmissions = 0
     current_time = 0.0
     
-    # 2. Transmit and retransmit lost packets until all are received
+    #Transmit and retransmit lost packets until all are received
     while len(received_packets) < num_packets:
         round_max_time = current_time
         
@@ -26,7 +26,7 @@ def simulate_packet_switching(message_size, packet_size, loss_prob, min_delay=0.
                 # Packet lost: sender waits until timeout before retransmitting
                 round_max_time = max(round_max_time, current_time + timeout)
             else:
-                # Packet arrives with a random propagation/queuing delay
+                # Packet arrives with a random delay
                 delay = rng.uniform(min_delay, max_delay)
                 arrival_time = current_time + delay
                 received_packets[seq] = arrival_time
@@ -47,14 +47,14 @@ def simulate_packet_switching(message_size, packet_size, loss_prob, min_delay=0.
 
 
 if __name__ == "__main__":
-    # --- HAND-CHECKED TEST ---
+    # HAND-CHECKED TEST
     # 1000-byte message in 100-byte packets = 10 packets
     test_time, test_retx, test_count = simulate_packet_switching(
         message_size=1000, packet_size=100, loss_prob=0.2, seed=42
     )
     print(f"Hand-Checked Test -> Total Packets: {test_count} | Delivery Time: {test_time:.4f}s | Retransmissions: {test_retx}")
 
-    # --- PLOT: DELIVERY TIME VS. LOSS PROBABILITY + STRETCH (SMALL VS. LARGE PACKETS) ---
+    # PLOT: DELIVERY TIME VS. LOSS PROBABILITY + STRETCH (SMALL VS. LARGE PACKETS)
     loss_probabilities = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
     message_bytes = 1000
     trials = 50  # Average over 50 seeds for a smooth, reliable curve
